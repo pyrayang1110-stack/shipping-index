@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>航运指数看板</title>
+<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f8fd;color:#173a56;margin:0;padding:20px}.wrap{max-width:860px;margin:auto}h1{font-size:26px;margin:0}.sub{color:#6b87a0;margin:6px 0 18px}.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(30,90,140,.08)}.big{font-size:52px;font-weight:800}.row{display:flex;align-items:center;gap:10px;margin:12px 0}.name{width:150px;font-size:15px}.barwrap{flex:1;background:#eef4f9;height:22px;border-radius:6px;position:relative}.bar{height:100%;border-radius:6px}.num{width:210px;font-size:15px;font-weight:600}.up{color:#d93a2b}.dn{color:#1e9e62}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.grid{grid-template-columns:1fr}.name{width:110px}.num{width:170px;font-size:13px}}h2{font-size:18px;margin:0 0 12px}.note{color:#6b87a0;font-size:13px;line-height:1.7}</style></head>
+<body><div class="wrap"><h1>航运指数看板</h1><div class="sub" id="date">加载中…</div>
+<div class="card"><div>BDI 波罗的海干散货指数</div><div class="big" id="bdi">—</div><div id="bdichg"></div><div id="bars" style="margin-top:16px"></div>
+<p class="note">解读：分项涨跌看分化。BSI超灵便型与近洋件杂货市场关联最紧，BDI总指数涨不等于近洋市场涨，报价看具体货种和船期。</p></div>
+<div class="grid"><div class="card"><h2>国内干散货</h2><p>CCBFI 中国沿海散货运价指数<br><b style="font-size:28px" id="ccbfi">—</b> <span id="ccbfichg"></span><br><span class="note" id="ccbfidate"></span></p>
+<p>CBCFI 中国沿海煤炭运价指数<br><b style="font-size:28px" id="cbcfi">—</b><br><span class="note" id="cbcifidate"></span></p>
+<p class="note">来源：上海航运交易所公开数据。国内指数更新频率与国际不同，以标注日期为准。</p></div>
+<div class="card"><h2>指数说明</h2><p class="note">BCI海岬型：铁矿石、煤炭长航线。BPI巴拿马型：粮食、煤炭。BSI超灵便型：中小宗散货，与近洋市场最相关。BHSI灵便型：小宗货。CCBFI/CBCFI反映中国沿海内贸散货与煤炭运价。</p></div></div>
+<p class="note" id="src"></p></div>
+<script>
+const fallback={"date":"2026-12-24","source":"Baltic Exchange via balticdryindex.com","bdi":{"value":3248,"change":-11,"pct":-0.34},"bci":{"value":5398,"change":-13,"pct":-0.24},"bpi":{"value":2246,"change":-5,"pct":-0.22},"bsi":{"value":1802,"change":-13,"pct":-0.72},"bhsi":{"value":1097,"change":-8,"pct":-0.72},"domestic":{"ccbfi":{"value":1377.12,"pct":6.4,"date":"2026-12-18"},"cbcfi":{"value":1334.62,"date":"2026-12-24"}}};
+function fmt(n){return n.toLocaleString('en-US')}
+function render(d){
+ document.getElementById('date').textContent='数据日期 '+d.date+'（伦敦发布）';
+ document.getElementById('bdi').textContent=fmt(d.bdi.value);
+ const c=document.getElementById('bdichg');c.textContent=(d.bdi.change>=0?'+':'')+d.bdi.change+' 点（'+(d.bdi.pct>=0?'+':'')+d.bdi.pct+'%）';c.className=d.bdi.change>=0?'up':'dn';c.style.fontSize='18px';c.style.fontWeight='700';
+ const items=[['BCI 海岬型',d.bci],['BPI 巴拿马型',d.bpi],['BSI 超灵便型',d.bsi],['BHSI 灵便型',d.bhsi]];
+ const max=Math.max(...items.map(i=>Math.abs(i[1].pct)),0.5);
+ document.getElementById('bars').innerHTML=items.map(([n,v])=>`<div class="row"><div class="name">${n}</div><div class="barwrap"><div class="bar" style="width:${Math.abs(v.pct)/max*100}%;background:${v.change>=0?'#e05a4e':'#2e9e6b'}"></div></div><div class="num ${v.change>=0?'up':'dn'}">${fmt(v.value)}（${v.change>=0?'+':''}${v.change}，${v.pct>=0?'+':''}${v.pct}%）</div></div>`).join('');
+ if(d.domestic){document.getElementById('ccbfi').textContent=fmt(d.domestic.ccbfi.value);const e=document.getElementById('ccbfichg');e.textContent='+'+d.domestic.ccbfi.pct+'%';e.className='up';document.getElementById('ccbfidate').textContent=d.domestic.ccbfi.date+' 周度';document.getElementById('cbcfi').textContent=fmt(d.domestic.cbcfi.value);document.getElementById('cbcifidate').textContent=d.domestic.cbcfi.date+' 日度';}
+ document.getElementById('src').textContent='国际数据来源：'+d.source+'，每日自动更新。国内数据来源：上海航运交易所。';
+}
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(render).catch(()=>render(fallback));
+</script></body></html>
