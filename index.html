@@ -1,25 +1,125 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>航运指数看板</title>
-<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f8fd;color:#173a56;margin:0;padding:20px}.wrap{max-width:860px;margin:auto}h1{font-size:26px;margin:0}.sub{color:#6b87a0;margin:6px 0 18px}.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(30,90,140,.08)}.big{font-size:52px;font-weight:800}.row{display:flex;align-items:center;gap:10px;margin:12px 0}.name{width:150px;font-size:15px}.barwrap{flex:1;background:#eef4f9;height:22px;border-radius:6px;position:relative}.bar{height:100%;border-radius:6px}.num{width:210px;font-size:15px;font-weight:600}.up{color:#d93a2b}.dn{color:#1e9e62}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.grid{grid-template-columns:1fr}.name{width:110px}.num{width:170px;font-size:13px}}h2{font-size:18px;margin:0 0 12px}.note{color:#6b87a0;font-size:13px;line-height:1.7}</style></head>
-<body><div class="wrap"><h1>航运指数看板</h1><div class="sub" id="date">加载中…</div>
-<div class="card"><div>BDI 波罗的海干散货指数</div><div class="big" id="bdi">—</div><div id="bdichg"></div><div id="bars" style="margin-top:16px"></div>
-<p class="note">解读：分项涨跌看分化。BSI超灵便型与近洋件杂货市场关联最紧，BDI总指数涨不等于近洋市场涨，报价看具体货种和船期。</p></div>
-<div class="grid"><div class="card"><h2>国内干散货</h2><p>CCBFI 中国沿海散货运价指数<br><b style="font-size:28px" id="ccbfi">—</b> <span id="ccbfichg"></span><br><span class="note" id="ccbfidate"></span></p>
-<p>CBCFI 中国沿海煤炭运价指数<br><b style="font-size:28px" id="cbcfi">—</b><br><span class="note" id="cbcifidate"></span></p>
-<p class="note">来源：上海航运交易所公开数据。国内指数更新频率与国际不同，以标注日期为准。</p></div>
-<div class="card"><h2>指数说明</h2><p class="note">BCI海岬型：铁矿石、煤炭长航线。BPI巴拿马型：粮食、煤炭。BSI超灵便型：中小宗散货，与近洋市场最相关。BHSI灵便型：小宗货。CCBFI/CBCFI反映中国沿海内贸散货与煤炭运价。</p></div></div>
-<p class="note" id="src"></p></div>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>航运指数看板 · BDI 与国内干散货</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef6fd;color:#173a56}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:28px;margin:6px 0 2px;color:#0f3d66}.sub{color:#5b7d99;font-size:14px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(30,90,150,.08);margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 12px;color:#0f3d66}.card h3{font-size:15px;margin:14px 0 8px;color:#14609e}
+.big{font-size:56px;font-weight:800;line-height:1;color:#0f3d66}
+.up{color:#d93a2b}.down{color:#1e9e5a}.muted{color:#6b8aa5;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mini{background:#f2f9ff;border:1px solid #dceefb;border-radius:12px;padding:12px}
+.mini .v{font-size:24px;font-weight:800}
+.bar-row{display:grid;grid-template-columns:118px 1fr 168px;gap:8px;align-items:center;margin:9px 0;font-size:14px}
+@media(max-width:560px){.bar-row{grid-template-columns:92px 1fr 132px;font-size:13px}}
+.track{background:#e8f2fa;border-radius:99px;height:18px;position:relative}
+.fill{position:absolute;top:0;height:18px;border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #e6f0f8}
+th:first-child,td:first-child{text-align:left}th{color:#5b7d99;font-weight:600}
+.btns button{border:1px solid #bcdcf5;background:#fff;color:#14609e;border-radius:99px;padding:5px 14px;margin:0 6px 8px 0;cursor:pointer;font-size:14px}
+.btns button.on{background:#14609e;color:#fff}
+canvas{width:100%;height:260px;display:block}
+p{line-height:1.65;font-size:14.5px;margin:6px 0}
+</style></head><body><div class="wrap">
+<h1>航运指数看板</h1><div class="sub" id="subtitle">加载中…</div>
+<section class="card"><h2>国际干散货 · BDI 家族</h2>
+<div class="muted">BDI 波罗的海干散货指数</div>
+<div class="big" id="bdiBig">—</div><div id="bdiChg" style="font-size:18px;font-weight:700"></div>
+<h3>分项卡片</h3><div class="cards" id="miniCards"></div>
+<h3>当日涨跌（带数字）</h3><div id="bars"></div>
+<h3>今日解读</h3><p id="insight"></p>
+</section>
+<section class="card"><h2>走势图（真实历史）</h2>
+<div class="btns" id="idxBtns"></div><div class="btns" id="rangeBtns"></div>
+<canvas id="chart" width="1000" height="260"></canvas>
+<div class="muted" id="chartNote"></div>
+<h3>近10个交易日</h3><div style="overflow-x:auto"><table id="histTable"></table></div>
+</section>
+<div class="grid">
+<section class="card"><h2>近洋件杂货怎么用</h2>
+<p><b>BSI 超灵便型</b>与中日韩、东南亚中小船市场关联最紧，看近洋情绪先看它；<b>BPI 巴拿马型</b>反映粮食、煤炭中型船；<b>BCI 海岬型</b>是铁矿石、煤炭长航线大船，和近洋件杂货关系最弱。</p>
+<p>BDI 总指数涨，不等于近洋市场涨。报价时把 BSI 趋势当情绪参考，具体仍看货种（钢材、设备）、船期紧缺程度和装卸效率。</p>
+</section>
+<section class="card"><h2>指数科普</h2>
+<p><b>BDI</b> 由 BCI、BPI、BSI、BHSI 等分项加权，反映全球干散货即期运价水平，伦敦工作日发布。</p>
+<p><b>CCBFI</b> 中国沿海散货综合运价指数（周度）；<b>CBCFI</b> 沿海煤炭运价指数（日度）；<b>CBOFI</b> 沿海金属矿石运价指数；<b>CDI</b> 沿海散货船日租金指数。国内指数由上海航运交易所发布。</p>
+</section></div>
+<section class="card"><h2>国内干散货 · 沿海与海进江</h2>
+<div class="cards" id="domCards"></div>
+<h3>货种运价指数涨跌</h3><div id="cargoBars"></div>
+<h3>海进江 / 沿海航线运价</h3><div style="overflow-x:auto"><table id="routeTable"></table></div>
+<p class="muted" id="domNote"></p>
+</section>
+<p class="muted" id="foot"></p>
+</div>
 <script>
-const fallback={"date":"2026-12-24","source":"Baltic Exchange via balticdryindex.com","bdi":{"value":3248,"change":-11,"pct":-0.34},"bci":{"value":5398,"change":-13,"pct":-0.24},"bpi":{"value":2246,"change":-5,"pct":-0.22},"bsi":{"value":1802,"change":-13,"pct":-0.72},"bhsi":{"value":1097,"change":-8,"pct":-0.72},"domestic":{"ccbfi":{"value":1377.12,"pct":6.4,"date":"2026-12-18"},"cbcfi":{"value":1334.62,"date":"2026-12-24"}}};
-function fmt(n){return n.toLocaleString('en-US')}
-function render(d){
- document.getElementById('date').textContent='数据日期 '+d.date+'（伦敦发布）';
- document.getElementById('bdi').textContent=fmt(d.bdi.value);
- const c=document.getElementById('bdichg');c.textContent=(d.bdi.change>=0?'+':'')+d.bdi.change+' 点（'+(d.bdi.pct>=0?'+':'')+d.bdi.pct+'%）';c.className=d.bdi.change>=0?'up':'dn';c.style.fontSize='18px';c.style.fontWeight='700';
- const items=[['BCI 海岬型',d.bci],['BPI 巴拿马型',d.bpi],['BSI 超灵便型',d.bsi],['BHSI 灵便型',d.bhsi]];
- const max=Math.max(...items.map(i=>Math.abs(i[1].pct)),0.5);
- document.getElementById('bars').innerHTML=items.map(([n,v])=>`<div class="row"><div class="name">${n}</div><div class="barwrap"><div class="bar" style="width:${Math.abs(v.pct)/max*100}%;background:${v.change>=0?'#e05a4e':'#2e9e6b'}"></div></div><div class="num ${v.change>=0?'up':'dn'}">${fmt(v.value)}（${v.change>=0?'+':''}${v.change}，${v.pct>=0?'+':''}${v.pct}%）</div></div>`).join('');
- if(d.domestic){document.getElementById('ccbfi').textContent=fmt(d.domestic.ccbfi.value);const e=document.getElementById('ccbfichg');e.textContent='+'+d.domestic.ccbfi.pct+'%';e.className='up';document.getElementById('ccbfidate').textContent=d.domestic.ccbfi.date+' 周度';document.getElementById('cbcfi').textContent=fmt(d.domestic.cbcfi.value);document.getElementById('cbcifidate').textContent=d.domestic.cbcfi.date+' 日度';}
- document.getElementById('src').textContent='国际数据来源：'+d.source+'，每日自动更新。国内数据来源：上海航运交易所。';
+const fmt=n=>Number(n).toLocaleString('zh-CN');
+const cls=v=>v>0?'up':v<0?'down':'';
+const sign=v=>(v>0?'+':'')+v;
+let D,curIdx='bdi',curRange=60;
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;render()})
+.catch(()=>{document.getElementById('subtitle').textContent='数据加载失败，请刷新';});
+function render(){
+ const I=D.international,idx=I.indices,bdi=idx[0];
+ document.getElementById('subtitle').textContent='国际数据日期 '+I.date+'（伦敦发布）· 页面更新 '+D.updated;
+ document.getElementById('bdiBig').textContent=fmt(bdi.value);
+ const c=document.getElementById('bdiChg');c.textContent=sign(bdi.change)+' 点（'+sign(bdi.pct)+'%）';c.className=cls(bdi.change);
+ document.getElementById('miniCards').innerHTML=idx.slice(1).map(x=>
+  `<div class="mini"><div class="muted">${x.code} ${x.name}</div><div class="v">${fmt(x.value)}</div><div class="${cls(x.change)}" style="font-weight:700">${sign(x.change)} 点 · ${sign(x.pct)}%</div></div>`).join('');
+ const max=Math.max(...idx.map(x=>Math.abs(x.pct)),0.1);
+ document.getElementById('bars').innerHTML=idx.map(x=>{
+  const w=Math.max(4,Math.abs(x.pct)/max*100),col=x.change>0?'#e05a4e':'#22a866';
+  return `<div class="bar-row"><div>${x.code} ${x.name}</div><div class="track"><div class="fill" style="width:${w}%;background:${col}"></div></div><div class="${cls(x.change)}" style="font-weight:700">${fmt(x.value)}（${sign(x.change)}, ${sign(x.pct)}%）</div></div>`}).join('');
+ const h=I.history,bsi=idx.find(x=>x.code==='BSI'),bci=idx.find(x=>x.code==='BCI');
+ let streak=0;for(let i=h.length-1;i>0;i--){if(h[i].bsi<h[i-1].bsi)streak++;else break;}
+ const last10=h.slice(-10),bdi10=((h[h.length-1].bdi-last10[0].bdi)/last10[0].bdi*100).toFixed(1);
+ document.getElementById('insight').textContent=
+  `最新一日 BDI ${fmt(bdi.value)}（${sign(bdi.pct)}%），BCI ${sign(bci.pct)}%、BSI ${sign(bsi.pct)}%。BSI 已连跌 ${streak} 个交易日；近10个交易日 BDI 累计 ${sign(bdi10)}%。分项分化时看 BSI 判断中小船与近洋情绪，不要只看 BDI 总指数。`;
+ const codes=[['bdi','BDI'],['bci','BCI 海岬型'],['bpi','BPI 巴拿马型'],['bsi','BSI 超灵便型'],['bhsi','BHSI 灵便型']];
+ document.getElementById('idxBtns').innerHTML=codes.map(([k,n])=>`<button data-k="${k}" class="${k===curIdx?'on':''}">${n}</button>`).join('');
+ document.querySelectorAll('#idxBtns button').forEach(b=>b.onclick=()=>{curIdx=b.dataset.k;render()});
+ const ranges=[[20,'近20日'],[60,'近60日'],[999,'全部']];
+ document.getElementById('rangeBtns').innerHTML=ranges.map(([k,n])=>`<button data-k="${k}" class="${k===curRange?'on':''}">${n}</button>`).join('');
+ document.querySelectorAll('#rangeBtns button').forEach(b=>b.onclick=()=>{curRange=+b.dataset.k;render()});
+ drawChart();
+ document.getElementById('chartNote').textContent=I.stats_note;
+ const rows=h.slice(-10).reverse();
+ document.getElementById('histTable').innerHTML='<tr><th>日期</th><th>BDI</th><th>BCI</th><th>BPI</th><th>BSI</th><th>BHSI</th></tr>'+
+  rows.map(r=>`<tr><td>${r.date}</td><td>${fmt(r.bdi)}</td><td>${fmt(r.bci)}</td><td>${fmt(r.bpi)}</td><td>${fmt(r.bsi)}</td><td>${fmt(r.bhsi)}</td></tr>`).join('');
+ const dom=D.domestic;
+ document.getElementById('domCards').innerHTML=dom.indices.map(x=>
+  `<div class="mini"><div class="muted">${x.code} ${x.name}</div><div class="v">${fmt(x.value)}</div><div class="${x.pct==null?'muted':cls(x.pct)}" style="font-weight:700">${x.pct==null?'—':sign(x.pct)+'%'} · ${x.date} ${x.freq}${x.note?'（'+x.note+'）':''}</div></div>`).join('');
+ const cmax=Math.max(...dom.cargo.map(x=>Math.abs(x.pct||0)),0.1);
+ document.getElementById('cargoBars').innerHTML=dom.cargo.map(x=>{
+  const w=x.pct==null?4:Math.max(4,Math.abs(x.pct)/cmax*100),col=(x.pct||0)>0?'#e05a4e':'#22a866';
+  return `<div class="bar-row"><div>${x.name}</div><div class="track"><div class="fill" style="width:${w}%;background:${col}"></div></div><div style="font-weight:700">${fmt(x.value)}${x.pct==null?'':'（'+sign(x.pct)+'%）'} <span class="muted">${x.date}</span></div></div>`}).join('');
+ document.getElementById('routeTable').innerHTML='<tr><th>航线</th><th>货种/船型</th><th>运价</th><th>日期</th></tr>'+
+  dom.routes.map(r=>`<tr><td>${r.route}</td><td style="text-align:left">${r.cargo}</td><td><b>${r.price}</b> ${r.unit}</td><td>${r.date}</td></tr>`).join('');
+ document.getElementById('domNote').textContent=dom.note;
+ document.getElementById('foot').textContent='国际来源：'+I.source+'。国内来源：'+dom.source+'。每晚更新，数字以标注日期为准。';
 }
-fetch('data.json?t='+Date.now()).then(r=>r.json()).then(render).catch(()=>render(fallback));
+function drawChart(){
+ const cv=document.getElementById('chart'),ctx=cv.getContext('2d');
+ const W=cv.width,H=cv.height,pad={l:64,r:16,t:18,b:34};
+ ctx.clearRect(0,0,W,H);
+ let h=D.international.history.slice(-curRange);
+ const vals=h.map(r=>r[curIdx]),mn=Math.min(...vals),mx=Math.max(...vals),rg=(mx-mn)||1;
+ const X=i=>pad.l+i/(h.length-1)*(W-pad.l-pad.r),Y=v=>pad.t+(mx-v)/rg*(H-pad.t-pad.b);
+ ctx.strokeStyle='#dceefb';ctx.fillStyle='#6b8aa5';ctx.font='13px sans-serif';
+ for(let g=0;g<=4;g++){const v=mn+rg*g/4,y=Y(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillText(fmt(Math.round(v)),6,y+4);}
+ ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+ ctx.strokeStyle='#14609e';ctx.lineWidth=2.5;ctx.stroke();
+ ctx.lineTo(X(vals.length-1),H-pad.b);ctx.lineTo(X(0),H-pad.b);ctx.closePath();
+ ctx.fillStyle='rgba(20,96,158,.10)';ctx.fill();
+ const li=vals.length-1;ctx.fillStyle='#d93a2b';ctx.beginPath();ctx.arc(X(li),Y(vals[li]),5,0,7);ctx.fill();
+ ctx.fillStyle='#0f3d66';ctx.font='bold 15px sans-serif';
+ ctx.fillText(fmt(vals[li]),Math.min(X(li)-30,W-80),Y(vals[li])-12);
+ ctx.fillStyle='#6b8aa5';ctx.font='13px sans-serif';
+ ctx.fillText(h[0].date,pad.l,H-10);ctx.fillText(h[li].date,W-96,H-10);
+ ctx.fillText('高 '+fmt(mx)+' · 低 '+fmt(mn),pad.l,16);
+}
 </script></body></html>
