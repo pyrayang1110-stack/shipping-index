@@ -909,92 +909,182 @@
   "stats_note": "历史序列为 balticdryindex.com 公开 history.json，共108个交易日（2026-05-22、2026-07-24起连续交易日），最新2026-12-24。"
  },
  "domestic": {
-  "source": "上海航运交易所公开数据（经公开报道转引核对）",
+  "source": "上海航运交易所官网 sse.net.cn（官方接口直抓）",
+  "source_url": "https://www.sse.net.cn/index/singleIndex?indexType=cbcfi",
   "indices": [
    {
-    "code": "CCBFI",
-    "name": "中国沿海散货综合运价指数",
+    "code": "CBFI",
+    "name": "中国沿海散货运价指数",
     "value": 1377.12,
-    "pct": 6.4,
+    "change": 83.37,
+    "pct": 6.44,
     "date": "2026-12-18",
-    "freq": "周度"
+    "freq": "周度",
+    "url": "https://www.sse.net.cn/index/singleIndex?indexType=cbfi"
    },
    {
     "code": "CBCFI",
     "name": "中国沿海煤炭运价指数",
     "value": 1334.62,
-    "pct": null,
+    "change": -0.64,
+    "pct": -0.05,
     "date": "2026-12-24",
-    "freq": "日度"
+    "freq": "日度",
+    "url": "https://www.sse.net.cn/index/singleIndex?indexType=cbcfi"
    },
    {
     "code": "CBOFI",
     "name": "中国沿海金属矿石运价指数",
-    "value": 961.74,
-    "pct": 8.3,
-    "date": "2026-12-11",
-    "freq": "周度"
+    "value": 1133.02,
+    "change": 1.38,
+    "pct": 0.12,
+    "date": "2026-12-23",
+    "freq": "日度",
+    "url": "https://www.sse.net.cn/index/singleIndex?indexType=cbofi"
+   },
+   {
+    "code": "CBGFI",
+    "name": "中国沿海粮食运价指数",
+    "value": 1427.81,
+    "change": 127.4,
+    "pct": 9.8,
+    "date": "2026-12-18",
+    "freq": "周度",
+    "url": "https://www.sse.net.cn/index/singleIndex?indexType=cbgfi"
    },
    {
     "code": "CDI",
-    "name": "中国沿海散货船日租金指数",
-    "value": 3116.03,
-    "pct": 47.25,
-    "date": "2026-12-04",
-    "freq": "双周",
-    "note": "较11月20日"
+    "name": "中国沿海散货船舶日租金指数",
+    "value": 4411.06,
+    "change": -18.28,
+    "pct": -0.41,
+    "date": "2026-12-24",
+    "freq": "日度",
+    "url": "https://www.sse.net.cn/index/singleIndex?indexType=cdi"
    }
   ],
   "cargo": [
    {
-    "name": "煤炭货种",
-    "value": 1377.4,
-    "pct": 4.9,
-    "date": "2026-12-11"
+    "name": "煤炭货种指数",
+    "value": 1480.09,
+    "pct": 7.46,
+    "date": "2026-12-18"
    },
    {
-    "name": "金属矿石货种",
-    "value": 961.74,
-    "pct": 8.3,
-    "date": "2026-12-11"
+    "name": "粮食货种指数",
+    "value": 1427.81,
+    "pct": 9.8,
+    "date": "2026-12-18"
    },
    {
-    "name": "粮食货种",
-    "value": 1300.41,
-    "pct": null,
-    "date": "2026-12-11"
+    "name": "金属矿石货种指数",
+    "value": 1201.88,
+    "pct": 5.97,
+    "date": "2026-12-18"
    }
   ],
   "routes": [
    {
-    "route": "秦皇岛 → 张家港",
-    "cargo": "煤炭 4-5万DWT",
-    "price": 53.8,
-    "unit": "元/吨",
-    "date": "2026-12-11"
-   },
-   {
-    "route": "秦皇岛 → 广州",
-    "cargo": "煤炭 6-7万DWT",
-    "price": 63.6,
-    "unit": "元/吨",
-    "date": "2026-12-11"
-   },
-   {
-    "route": "秦皇岛 → 广州",
-    "cargo": "煤炭 5-6万DWT",
-    "price": 70.1,
-    "unit": "元/吨",
-    "date": "2026-12-11"
-   },
-   {
     "route": "青岛/日照 → 张家港",
     "cargo": "金属矿石 2-3万DWT",
-    "price": 39.5,
+    "price": 46.3,
     "unit": "元/吨",
-    "date": "2026-12-11"
+    "date": "2026-12-23"
+   },
+   {
+    "route": "北仑/舟山 → 镇江",
+    "cargo": "金属矿石 3-4万DWT",
+    "price": 32.2,
+    "unit": "元/吨",
+    "date": "2026-12-23"
+   },
+   {
+    "route": "北仑/舟山 → 张家港",
+    "cargo": "金属矿石 0.5-1万DWT",
+    "price": 32.7,
+    "unit": "元/吨",
+    "date": "2026-12-23"
+   },
+   {
+    "route": "北仑/舟山 → 张家港",
+    "cargo": "金属矿石 4-5万DWT",
+    "price": 30.7,
+    "unit": "元/吨",
+    "date": "2026-12-23"
+   },
+   {
+    "route": "北仑/舟山 → 南京",
+    "cargo": "金属矿石 1-1.5万DWT",
+    "price": 33.6,
+    "unit": "元/吨",
+    "date": "2026-12-23"
+   },
+   {
+    "route": "锦州 → 广州",
+    "cargo": "粮食 5-6万DWT",
+    "price": 81.3,
+    "unit": "元/吨",
+    "date": "2026-12-18"
+   },
+   {
+    "route": "营口 → 深圳",
+    "cargo": "粮食 4-5万DWT",
+    "price": 74.0,
+    "unit": "元/吨",
+    "date": "2026-12-18"
+   },
+   {
+    "route": "锦州 → 靖江",
+    "cargo": "粮食 3-4万DWT",
+    "price": 67.2,
+    "unit": "元/吨",
+    "date": "2026-12-18"
    }
   ],
-  "note": "国内指数发布频率不同，每项标注日期；航线运价为上海航交所周报公开值。"
+  "cdi_ships": [
+   {
+    "ship": "巴拿马型船 7.6万DWT",
+    "rent": 157363.0,
+    "change": -1915.0,
+    "pct": -1.2,
+    "date": "2026-12-24"
+   },
+   {
+    "ship": "大灵便 5.7万DWT",
+    "rent": 151514.0,
+    "change": -496.0,
+    "pct": -0.33,
+    "date": "2026-12-24"
+   },
+   {
+    "ship": "大灵便 4.8万DWT",
+    "rent": 149355.0,
+    "change": 401.0,
+    "pct": 0.27,
+    "date": "2026-12-24"
+   },
+   {
+    "ship": "灵便 3.7万DWT",
+    "rent": 117822.0,
+    "change": -274.0,
+    "pct": -0.23,
+    "date": "2026-12-24"
+   },
+   {
+    "ship": "灵便 2.7万DWT",
+    "rent": 80478.0,
+    "change": -36.0,
+    "pct": -0.04,
+    "date": "2026-12-24"
+   },
+   {
+    "ship": "灵便 1.0万DWT",
+    "rent": 36248.0,
+    "change": 178.0,
+    "pct": 0.49,
+    "date": "2026-12-24"
+   }
+  ],
+  "note": "国内数据直抓上海航运交易所官网：CBFI/CBGFI 周度，CBCFI/CBOFI/CDI 日度，每项标注日期。煤炭航线元/吨官网不公开（仅综合指数），航线表为官网公开的矿石与粮食运价。查询：sse.net.cn/index/singleIndex?indexType=cbfi（换 cbcfi/cbofi/cbgfi/cdi 查各指数）。"
  }
 }
